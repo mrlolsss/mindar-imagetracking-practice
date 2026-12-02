@@ -1,0 +1,58 @@
+
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.7.0/dist/aframe-extras.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  </head>
+  <body>
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+      <a-assets>
+        <img id="card" src="../image-targets/hero.png" />
+        <img id="card2" src="../image-targets/gpu.jpg" />
+        <a-asset-item id="model" src="../image-targets/3d/pc.glb"></a-asset-item>
+        <a-asset-item id="gpu" src="../image-targets/3d/gpu.glb"></a-asset-item>
+      </a-assets>
+      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+      <a-entity id="target0" mindar-image-target="targetIndex: 0">
+        <a-plane src="#card" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane>
+        <a-gltf-model id="model0" rotation="0 0 0" position="0 0 0" scale="0 0 0" src="#model"
+        animation__scale="property: scale; from: 0 0 0; to: 0.4 0.4 0.4; dur: 1000; easing: easeOutBack; startEvents: popup"
+        animation__pos="property: position; from: 0 0 0; to: -0.8 0 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"
+        animation__float="property: position; from: -0.8 0 0.3; to: -0.8 0.1 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model>
+      </a-entity>
+      <a-entity id="target1" mindar-image-target="targetIndex: 1">
+        <a-plane src="#card2" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane> 
+        <a-gltf-model id="model1" rotation="0 0 0" position="0 0 0" scale="0 0 0" src="#gpu"
+        animation__scale="property: scale; from: 0 0 0; to: 0.7 0.7 0.7; dur: 1000; easing: easeOutBack; startEvents: popup"
+        animation__pos="property: position; from: 0 0 0; to: 0 0.7 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"
+        animation__float="property: position; from: 0 0.7 0.3; to: 0 0.8 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model> 
+      </a-entity>
+    </a-scene>
+    <script>
+
+    // setup popup animation for each target
+    function setuppopup(targetId, modelId) {
+      const target = document.querySelector(targetId);
+      const model = document.querySelector(modelId);
+
+      // for popup animation to play
+      target.addEventListener("targetFound", () => {
+        model.emit("popup");
+      });
+
+      // reset the any animation when image out of camera
+      target.addEventListener("targetLost", () => {
+        model.emit("resetfloat");
+        model.setAttribute("scale", "0 0 0");
+        model.setAttribute("position", "0 0 0");
+      });
+    }
+    
+    // connect the target and model for popup
+    setuppopup("#target0", "#model0");
+    setuppopup("#target1", "#model1");
+    </script>
+  </body>
+</html>
