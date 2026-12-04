@@ -25,7 +25,8 @@
         animation__scale="property: scale; from: 0 0 0; to: 0.5 0.5 0.5; dur: 1000; easing: easeOutBack; startEvents: popup"
         animation__pos="property: position; from: 0 0 0; to: -0.5 0 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"
         animation__float="property: position; from: -0.5 0 0.3; to: -0.5 0.1 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model>
-        <a-video src="#pc-video" position ="-0.2 -0.7 0.3" width="1" height="0.5626" rotation="0 0 0"></a-video> 
+        <a-video id="slide" src="#pc-video" position ="0 0 0" visible="false"width="1" height="0.5626" rotation="0 0 0"
+        animation__pos="property: position; from: 0 0 0 to: -0.2 -0.7 0.3 dur: 1000; easing: easeOutCubic; startEvents: slide"></a-video> 
       </a-entity>
       <a-entity id="target1" mindar-image-target="targetIndex: 1">
         <a-plane src="#card2" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane> 
@@ -46,10 +47,13 @@
 
     const text = document.querySelector("#pctext");
     const video = document.querySelector("#pc-video");
+    const videoslidetransition = document.querySelector("#slide")
 
       // for popup animation to play and anything 
       target.addEventListener("targetFound", () => {
         video.play();
+        videoslidetransition.setAttribute("visible", "true");
+        videoslidetransition.setAttribute("slide");
         model.emit("popup");
       });
 
@@ -62,6 +66,8 @@
       // reset the any animation when image out of camera
       target.addEventListener("targetLost", () => {
         video.pause();
+        videoslidetransition.setAttribute("visible", "false");
+        videoslidetransition.setAttribute("position", "-0.2 -0.7 0.3")
         model.emit("resetfloat");
         model.setAttribute("scale", "0 0 0");
         model.setAttribute("position", "0 0 0");
