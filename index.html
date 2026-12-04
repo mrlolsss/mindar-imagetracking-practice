@@ -53,7 +53,7 @@
       target.addEventListener("targetFound", () => {
         video.play();
         videoslidetransition.setAttribute("visible", "true");
-        videoslidetransition.setAttribute("slide");
+        videoslidetransition.emit("slide");
         model.emit("popup");
       });
 
