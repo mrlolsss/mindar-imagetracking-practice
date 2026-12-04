@@ -17,10 +17,13 @@
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
       <a-entity id="target0" mindar-image-target="targetIndex: 0">
         <a-plane src="#card" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane>
+        <a-text id="pctext" value="This is example what dekstop gaming PC looks like; color: #000000; align: center; width: 3" position="0 0 0" scale="0 0 0" rotation="0 0 0"
+        animation__scale="property: scale; from: 0 0 0; to: 1 1 1; dur: 1000; easing: easeOutBack; startEvents: popup"
+        animation__pos="property: position; from: 0 0 0; to: 0 0.5 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"></a-text>
         <a-gltf-model id="model0" rotation="0 0 0" position="0 0 0" scale="0 0 0" src="#model"
         animation__scale="property: scale; from: 0 0 0; to: 0.5 0.5 0.5; dur: 1000; easing: easeOutBack; startEvents: popup"
         animation__pos="property: position; from: 0 0 0; to: -0.5 0 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"
-        animation__float="property: position; from: -0.5 0 0.3; to: -0.5 0.1 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model>
+        animation__float="property: position; from: -0.5 0 0.3; to: -0.5 0.1 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model> 
       </a-entity>
       <a-entity id="target1" mindar-image-target="targetIndex: 1">
         <a-plane src="#card2" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane> 
@@ -36,10 +39,12 @@
     function setuppopup(targetId, modelId) {
       const target = document.querySelector(targetId);
       const model = document.querySelector(modelId);
+    const text = document.querySelector("pctext");
 
       // for popup animation to play
       target.addEventListener("targetFound", () => {
         model.emit("popup");
+        text.emit("popup");
       });
 
       // reset the any animation when image out of camera
@@ -47,6 +52,8 @@
         model.emit("resetfloat");
         model.setAttribute("scale", "0 0 0");
         model.setAttribute("position", "0 0 0");
+        text.setAttribute("scale", "0 0 0");
+        text.setAttribute("position", "0 0 0");
       });
     }
     
