@@ -18,8 +18,8 @@
       <a-entity id="target0" mindar-image-target="targetIndex: 0">
         <a-plane src="#card" position="0 0 0" height="1" width="1" rotation="0 0 0"></a-plane>
         <a-text id="pctext" text="value: This is example what dekstop gaming PC looks like; color: #FFFFFF; align: center; width: 3" position="0 0 0" scale="0 0 0" rotation="0 0 0"
-        animation__scale="property: scale; from: 0 0 0; to: 0.7 0.7 0.7; dur: 1000; delay: 700; easing: easeOutBack; startEvents: popup"
-        animation__pos="property: position; from: 0 0 0; to: 0 0.9 0.3; dur: 1000; delay: 700; easing: easeOutBack; startEvents: popup"></a-text>
+        animation__scale="property: scale; from: 0 0 0; to: 0.7 0.7 0.7; dur: 1000; delay: 900; easing: easeOutBack; startEvents: popup"
+        animation__pos="property: position; from: 0 0 0; to: 0 0.9 0.3; dur: 1000; delay: 900; easing: easeOutBack; startEvents: popup"></a-text>
         <a-gltf-model id="model0" rotation="0 0 0" position="0 0 0" scale="0 0 0" src="#model"
         animation__scale="property: scale; from: 0 0 0; to: 0.5 0.5 0.5; dur: 1000; easing: easeOutBack; startEvents: popup"
         animation__pos="property: position; from: 0 0 0; to: -0.5 0 0.3; dur: 1000; easing: easeOutBack; startEvents: popup"
@@ -47,7 +47,11 @@
       // for popup animation to play
       target.addEventListener("targetFound", () => {
         model.emit("popup");
-        text.emit("popup");
+      });
+
+      //kinda delay type thing
+      model.addEventListener("animationcomplete__pos", () => {
+        if (text) text.emit("popup"); 
       });
 
       // reset the any animation when image out of camera
@@ -55,8 +59,10 @@
         model.emit("resetfloat");
         model.setAttribute("scale", "0 0 0");
         model.setAttribute("position", "0 0 0");
+        if (text) {
         text.setAttribute("scale", "0 0 0");
         text.setAttribute("position", "0 0 0");
+        }
       });
     }
     
