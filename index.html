@@ -5,9 +5,10 @@
     <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
     <script src="https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.7.0/dist/aframe-extras.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <a-scene mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; warmupTolerance: 3; missTolerance: 3;" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; filterMinCF: 0.0001; filterBeta: 0.001; warmupTolerance: 3; missTolerance: 3;" color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; preserveDrawingBuffer: true;" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
       <a-assets>
         <img id="card" src="./image-targets/hero.png" />
         <img id="card2" src="./image-targets/gpu.jpg" />
@@ -36,18 +37,122 @@
         animation__float="property: position; from: 0 0.5 0.3; to: 0 0.6 0.3; dur: 1000; easing: easeInOutQuad; loop: true; dir: alternate; startEvents: animationcomplete__pos; pauseEvents: resetfloat"></a-gltf-model> 
       </a-entity>
     </a-scene>
+    <div class="ar-controls">
+      <button id="capture-btn" class="ar-btn">📸 Capture</button>
+      <button id="record-btn" class="ar-btn">⏺ Record</button>
+    </div>
     <script>
+
+    // variable for recording and capture
+    const scene = document.querySelector("a-scene");
+    const capture = document.querySelector("#capture-btn");
+    const record = document.querySelector("#record-btn");
+
+    // helper canvas that merges MindAR's camera <video> + A-frane's 3D <canvas>
+    const mergeCanvas = document.createElement("canvas");
+    const ctx = mergeCanvas.getContext("2d");
+
+    function drawCombinedFrame() {
+      // Grab MindAR's live webcam <video>, ignoring #pc-video in <a-assets
+      const arVideo = document.querySelector("video:not(#pc-video)"); // mindar injected camera feed
+      const glCanvas = scene.canvas;
+
+      mergeCanvas.width = glCanvas.width;
+      mergeCanvas.height = glCanvas.height;
+
+      // draw the live camera feed first (matching object-fit: cover crapping)
+      if (arVideo && arVideo.readyState >= 2) {
+        const vRatio = arVideo.videoWidth / arVideo.videoHeight;
+        const cRatio = mergeCanvas.width / mergeCanvas.height;
+        let drawW = mergeCanvas.width, drawH = mergeCanvas.height, offX = 0, offY = 0;
+
+        if (vRatio > cRatio) {
+          drawW = mergeCanvas.height * vRatio;
+          offX = (mergeCanvas.width - drawW) / 2;
+        } else {
+          drawH = mergeCanvas.width / vRatio;
+          offY = (mergeCanvas.heigt - drawH) / 2;
+        }
+        ctx.drawImage(arVideo, offX, offY, drawW, drawH);
+      }
+
+      // draw the 3d models/text/video on top
+    
+
+    ctx.drawImage(glCanvas, 0, 0, mergeCanvas.width, mergeCanvas.height);
+   }
+
+    //capture screenshot (camera + 3d combined)
+    capture.addEventListener("click", () => {
+      drawCombinedFrame();
+      mergeCanvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `mindar-capture-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }, "image/png");
+     });
+
+  // record video (camera + 3d combined)
+    
+    let recorder = null;
+    let chunks = [];
+    let animId = null;
+  
+    record.addEventListener("click", () => {
+      if (!recorder || recorder.state === "inactive") {
+        function loop() {
+          drawCombinedFrame();
+          animId = requestAnimationFrame(loop);
+        }
+        loop();
+
+        const stream = mergeCanvas.captureStream(30);
+        chunks = [];
+        const mimeType = MediaRecorder.isTypeSupported("video/mp4") ? "video/mp4" : "video/webm";
+        recorder = new MediaRecorder(stream, { mimeType });
+
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+      
+        recorder.onstop = () => {
+          cancelAnimationFrame(animId);
+          const ext = mimeType.includes("mp4") ? "mp4" : "webm";
+          const blob = new Blob(chunks, { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `mindar-recording-${Date.now()}.${ext}`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        recorder.start();
+        record.textContent ="⏹ Stop";
+        record.classList.add("recording");
+      } else {
+        recorder.stop();
+        record.textContent = "⏺ Record";
+        record.classList.remove("recording");
+      }
+    });
+
+
 
     // setup popup animation for each target
     function setuppopup(targetId, modelId) {
       const target = document.querySelector(targetId);
       const model = document.querySelector(modelId);
+      const isPC = targetId === "#target0"
 
     //try # if theres an id or somthing idk
 
-    const text = document.querySelector("#pctext");
-    const video = document.querySelector("#pc-video");
-    const videoslidetransition = document.querySelector("#slide-video");
+    const text = isPC ? document.querySelector("#pctext") : null;
+    const video = isPC ? document.querySelector("#pc-video") : null;
+    const videoslidetransition = isPC ? document.querySelector("#slide-video") : null;
 
       // for popup animation to play and anything 
       target.addEventListener("targetFound", () => {
