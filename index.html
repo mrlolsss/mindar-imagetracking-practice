@@ -71,7 +71,7 @@
           offX = (mergeCanvas.width - drawW) / 2;
         } else {
           drawH = mergeCanvas.width / vRatio;
-          offY = (mergeCanvas.heigt - drawH) / 2;
+          offY = (mergeCanvas.height - drawH) / 2;
         }
         ctx.drawImage(arVideo, offX, offY, drawW, drawH);
       }
@@ -139,8 +139,6 @@
         record.classList.remove("recording");
       }
     });
-
-
 
     // setup popup animation for each target
     function setuppopup(targetId, modelId) {
