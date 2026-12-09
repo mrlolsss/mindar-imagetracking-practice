@@ -84,6 +84,9 @@
 
     //capture screenshot (camera + 3d combined)
     capture.addEventListener("click", () => {
+    //renders all active AR assets onto scene
+      scene.renderer.render(scene.object3D, scene.camera);
+      
       drawCombinedFrame();
       mergeCanvas.toBlob((blob) => {
         const url = URL.createObjectURL(blob);
