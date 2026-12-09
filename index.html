@@ -86,7 +86,7 @@
     capture.addEventListener("click", () => {
     //renders all active AR assets onto scene
       scene.renderer.render(scene.object3D, scene.camera);
-      
+
       drawCombinedFrame();
       mergeCanvas.toBlob((blob) => {
         const url = URL.createObjectURL(blob);
@@ -103,6 +103,9 @@
     let recorder = null;
     let chunks = [];
     let animId = null;
+    let timerId = null;
+  //to do limited duration
+    const MAX_SECONDS = 20;
   
     record.addEventListener("click", () => {
       if (!recorder || recorder.state === "inactive") {
@@ -123,6 +126,10 @@
       
         recorder.onstop = () => {
           cancelAnimationFrame(animId);
+          clearInterval(timerId); //stop coundown timer
+          record.textContent = "⏺ Record";
+          record.classList.remove("recording");
+
           const ext = mimeType.includes("mp4") ? "mp4" : "webm";
           const blob = new Blob(chunks, { type: mimeType });
           const url = URL.createObjectURL(blob);
@@ -134,14 +141,26 @@
         };
 
         recorder.start();
-        record.textContent ="⏹ Stop";
         record.classList.add("recording");
+
+        // live duration counter
+        let seconds = 0;
+        record.textContent = `⏹ Stop (00:00 / 00:${MAX_SECONDS})`;
+
+        timerId = setInterval(() => {
+          seconds++;
+          const formatted = String(seconds).padStart(2, "0");
+          record.textContent = `⏹ Stop (00:${formatted} / 00:${MAX_SECONDS})`;
+
+          if (seconds >= MAX_SECONDS && recorder.state === "recording") {
+            recorder.stop(); //auto stop and download at 20s
+          }
+        }, 1000);
       } else {
         recorder.stop();
-        record.textContent = "⏺ Record";
-        record.classList.remove("recording");
       }
     });
+      
 
     // setup popup animation for each target
     function setuppopup(targetId, modelId) {
